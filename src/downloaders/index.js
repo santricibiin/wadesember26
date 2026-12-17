@@ -1,10 +1,15 @@
+import capcut from './capcut.js';
 import facebook from './facebook.js';
+import gdrive from './gdrive.js';
+import mediafire from './mediafire.js';
 import pinterest from './pinterest.js';
+import spotify from './spotify.js';
+import threads from './threads.js';
 import tiktok from './tiktok.js';
 import youtube from './youtube.js';
 
 /** Urutan penting: platform yang lebih spesifik dicek lebih dulu. */
-export const platforms = [tiktok, pinterest, facebook, youtube];
+export const platforms = [tiktok, threads, pinterest, facebook, youtube, spotify, capcut, mediafire, gdrive];
 
 const LINK_RE = /https?:\/\/[^\s<>"']+/gi;
 

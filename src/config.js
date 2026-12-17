@@ -32,4 +32,9 @@ export const config = {
   ytMaxHeight: Number(process.env.YT_MAX_HEIGHT || 720),
   ytCookies: process.env.YT_COOKIES ? path.resolve(rootDir, process.env.YT_COOKIES) : '',
   ytProxy: process.env.YT_PROXY || '',
+
+  // Spotify: kredensial aplikasi (client credentials) untuk ambil metadata lagu.
+  // Nilai default di bawah adalah kredensial publik yang umum dipakai; bisa diganti lewat .env.
+  spotifyClientId: process.env.SPOTIFY_CLIENT_ID || '4c4fc8c3496243cbba99b39826e2841f',
+  spotifyClientSecret: process.env.SPOTIFY_CLIENT_SECRET || 'd598f89aba0946e2b85fb8aefa9ae4c8',
 };

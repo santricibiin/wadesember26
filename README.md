@@ -16,18 +16,28 @@ Bot WhatsApp sederhana berbasis [Baileys](https://github.com/WhiskeySockets/Bail
 │   ├── utils/
 │   │   └── message.js    # Helper ambil teks & JID
 │   ├── lib/
-│   │   └── ytdlp.js      # Wrapper yt-dlp (Facebook & YouTube)
+│   │   ├── ytdlp.js      # Wrapper yt-dlp (Facebook & YouTube)
+│   │   ├── ffmpeg.js     # Cari & jalankan ffmpeg
+│   │   ├── hls.js        # Stream HLS (m3u8) -> mp4
+│   │   └── pdf.js        # Gambar JPEG -> PDF (tanpa dependency)
 │   ├── downloaders/      # Modul per platform
 │   │   ├── index.js      # Deteksi platform dari link
-│   │   ├── common.js     # Kirim video/audio/gambar
+│   │   ├── common.js     # Kirim video/audio/gambar/dokumen
 │   │   ├── tiktok.js
+│   │   ├── threads.js
 │   │   ├── facebook.js
 │   │   ├── youtube.js
-│   │   └── pinterest.js
+│   │   ├── pinterest.js
+│   │   ├── spotify.js
+│   │   ├── capcut.js
+│   │   ├── mediafire.js
+│   │   └── gdrive.js
 │   └── features/
 │       ├── index.js      # Auto-loader semua fitur
 │       ├── ping.js       # Fitur .ping -> "pong"
-│       └── dl.js         # Perintah .dl / link otomatis
+│       ├── dl.js         # Perintah .dl / link otomatis
+│       ├── maker.js      # .imgpdf dan .tts
+│       └── lirik.js      # .lirik dan .lirik chord
 ├── bin/yt-dlp            # Binary yt-dlp (ambil ulang: npm run setup:ytdlp)
 ├── tmp/                  # File sementara unduhan (dibuat otomatis)
 └── sessions/             # Sesi login (dibuat otomatis, jangan di-commit)
@@ -72,20 +82,25 @@ Balasan: `pong 🏓` beserta latensi.
 
 Prefix default: `.` `!` `/` (atur lewat `PREFIX` di `.env`).
 
-### Downloader: TikTok, Facebook, YouTube, Pinterest
+### Downloader: TikTok, Threads, Facebook, YouTube, Pinterest, Spotify, CapCut, MediaFire, Google Drive
 
 Satu perintah untuk semua: `.dl <link>`. Bot kirim *"Sedang diproses..."* lalu medianya.
 
 ```
 .dl https://vt.tiktok.com/xxxx/        -> video + mp3
+.dl https://www.threads.net/@user/post/xxx -> video/foto Threads
 .dl https://fb.watch/xxxx/             -> video mp4
 .dl https://youtu.be/xxxx              -> video mp4 (maks YT_MAX_HEIGHT)
 .mp3 https://youtu.be/xxxx             -> mp3 128k
 .dl mp3 https://youtu.be/xxxx          -> sama, mp3
 .dl https://www.pinterest.com/pin/123/ -> foto/video pin
+.spotify https://open.spotify.com/track/xxx -> cover + mp3
+.dl https://www.capcut.com/template-detail/xxx -> video template
+.mediafire https://www.mediafire.com/file/xxx -> file (dokumen)
+.gdrive https://drive.google.com/file/d/xxx/view -> file (dokumen)
 ```
 
-Alias perintah: `.tiktok .tt .facebook .fb .youtube .yt .ytmp3 .mp3 .pinterest .pin`.
+Alias perintah: `.tiktok .tt .threads .threadsdl .facebook .fb .youtube .yt .ytmp3 .mp3 .pinterest .pin .spotify .spotifydl .capcut .mediafire .mf .gdrive`.
 
 **Link tanpa perintah juga otomatis diproses**, termasuk yang diselipkan di tengah kalimat:
 
@@ -98,10 +113,46 @@ Matikan deteksi otomatis dengan `AUTO_DL=off` di `.env` (perintah `.dl` tetap ja
 Catatan teknis:
 
 - TikTok memakai TikWM API (video HD + audio mp3, mendukung slide foto).
+- Threads membaca data postingan dari halaman publik (video, carousel foto).
 - Pinterest membaca link pin (termasuk `pin.it`). Kalau halaman pin tidak memuat video (Pinterest menyembunyikannya dari pengunjung tanpa login), bot memakai Pinterest resource API untuk mengambil daftar video, lalu stream HLS-nya dikonversi ke MP4 dengan `ffmpeg`. Kalau pin-nya memang gambar, bot kirim gambar dan memberi catatan bahwa itu bukan video.
+- Spotify mengambil info lagu lewat API/embed publik, lalu audionya dicari di SoundCloud memakai `yt-dlp`. Kalau tidak ketemu, dipakai preview resmi 30 detik.
+- CapCut membaca meta video dari halaman template (`capcut.com/template-detail/...`).
+- MediaFire membaca tombol unduh di halaman file, lalu file dikirim sebagai dokumen.
+- Google Drive memakai endpoint `drive.usercontent.google.com`; file harus dibagikan sebagai **Anyone with the link**.
 - Facebook & YouTube memakai `yt-dlp` yang ada di `bin/yt-dlp`; perbarui dengan `npm run setup:ytdlp`. Butuh `ffmpeg` untuk menggabung video+audio dan konversi mp3.
 - Video di atas 64 MB dikirim sebagai dokumen agar tidak gagal.
 - YouTube dari server ini kadang diblokir Google ("Sign in to confirm you're not a bot"). Kalau itu muncul, isi `YT_COOKIES=cookies.txt` (export cookies dari browser) atau `YT_PROXY=http://user:pass@host:port` di `.env`, lalu restart bot. Pengaturan lain: `YT_MAX_HEIGHT=720`.
+
+### Gambar ke PDF: `.imgpdf`
+
+Kirim foto dengan caption `.imgpdf`, atau reply sebuah foto lalu kirim `.imgpdf`. Bot mengubahnya menjadi PDF A4 satu halaman.
+
+```
+.imgpdf          (caption pada foto / reply foto)
+```
+
+Alias: `.topdf`. Format jpg, png, webp, dan stiker didukung (dikonversi lewat `ffmpeg`).
+
+### Teks ke suara: `.tts`
+
+```
+.tts Halo apa kabar?
+.tts en Hello world
+.tts ja こんにちは
+```
+
+Argumen pertama berupa kode bahasa 2 huruf (opsional, default `id`). Bisa juga membalas pesan teks dengan `.tts`. Hasilnya voice note (ogg/opus); kalau konversi gagal dikirim sebagai mp3.
+
+### Lirik & chord: `.lirik`
+
+```
+.lirik melukis senja
+.lirik never gonna give you up
+.lirik chord melukis senja
+```
+
+- `.lirik <judul>`: cari lagu lewat iTunes, ambil lirik dari LRCLIB (fallback lyrics.ovh).
+- `.lirik chord <judul>` (atau `.chord`): ambil chord gitar + lirik dari Chordzilla.
 
 ## Menambah fitur baru
 
@@ -122,4 +173,4 @@ export default {
 
 Tidak perlu registrasi manual — file otomatis dimuat saat startup, dan perintah yang bentrok akan dilewati dengan peringatan di log.
 
-Fitur juga bisa bereaksi pada pesan biasa (tanpa prefix) dengan menambahkan `onMessage(ctx)`. Kembalikan `true` jika pesan sudah ditangani, contohnya seperti `src/features/tiktok.js`.
+Fitur juga bisa bereaksi pada pesan biasa (tanpa prefix) dengan menambahkan `onMessage(ctx)`. Kembalikan `true` jika pesan sudah ditangani, contohnya seperti `src/features/dl.js`.

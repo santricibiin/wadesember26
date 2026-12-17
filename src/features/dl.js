@@ -5,14 +5,18 @@ import { detectPlatform, findSupportedLink } from '../downloaders/index.js';
 const HELP = `*Downloader*
 Kirim link atau pakai perintah:
 
-• .dl <link>      video (TikTok/FB/YouTube/Pinterest)
+• .dl <link>      video/audio (TikTok/Threads/FB/YouTube/Pinterest/CapCut)
 • .mp3 <link>     audio mp3 dari YouTube
 • .dl mp3 <link>  sama saja
+• .spotify <link> lagu Spotify (mp3)
+• .mediafire <link> / .mf
+• .gdrive <link>
 
 Contoh:
 .dl https://vt.tiktok.com/xxxx/
 .dl https://youtu.be/xxxx
 .mp3 https://youtu.be/xxxx
+.spotify https://open.spotify.com/track/xxxx
 
 Link yang dikirim tanpa perintah juga otomatis diproses.`;
 
@@ -44,8 +48,28 @@ function parseArgs(ctx) {
 
 export default {
   name: 'dl',
-  commands: ['dl', 'tiktok', 'tt', 'fb', 'facebook', 'yt', 'youtube', 'ytmp3', 'mp3', 'pin', 'pinterest'],
-  description: 'Unduh video/audio dari TikTok, Facebook, YouTube, Pinterest',
+  commands: [
+    'dl',
+    'tiktok',
+    'tt',
+    'threads',
+    'threadsdl',
+    'fb',
+    'facebook',
+    'yt',
+    'youtube',
+    'ytmp3',
+    'mp3',
+    'pin',
+    'pinterest',
+    'spotify',
+    'spotifydl',
+    'capcut',
+    'mediafire',
+    'mf',
+    'gdrive',
+  ],
+  description: 'Unduh media dari TikTok, Threads, Facebook, YouTube, Pinterest, Spotify, CapCut, MediaFire, Google Drive',
 
   async run(ctx) {
     const { url, audioMode } = parseArgs(ctx);
