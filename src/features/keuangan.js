@@ -32,7 +32,8 @@ function userData(data, ctx) {
 const money = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
 
 function rupiah(value) {
-  return `Rp${money.format(Math.round(value || 0))}`;
+  const amount = Math.round(value || 0);
+  return amount < 0 ? `-Rp${money.format(-amount)}` : `Rp${money.format(amount)}`;
 }
 
 /** Kunci tanggal & jam dalam WIB (UTC+7). */
@@ -51,6 +52,66 @@ function wibNow() {
   }).format(new Date());
 }
 
+const MONTHS = {
+  januari: 1, jan: 1,
+  februari: 2, feb: 2,
+  maret: 3, mar: 3,
+  april: 4, apr: 4,
+  mei: 5, may: 5,
+  juni: 6, jun: 6,
+  juli: 7, jul: 7,
+  agustus: 8, agu: 8, agt: 8, aug: 8,
+  september: 9, sep: 9, sept: 9,
+  oktober: 10, okt: 10, oct: 10,
+  november: 11, nov: 11,
+  desember: 12, des: 12, dec: 12,
+};
+
+/** Pastikan tanggal benar-benar ada (menolak 31 Februari dan sejenisnya). */
+function buildDate(year, month, day) {
+  if (!year || !month || !day || month > 12 || day > 31) return null;
+  const key = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const wib = new Date(new Date(`${key}T00:00:00+07:00`).getTime() + WIB_OFFSET);
+  if (wib.getUTCDate() !== day || wib.getUTCMonth() + 1 !== month) return null;
+  return { key };
+}
+
+/** Baca "18 desember 2026", "18 des 2026", atau "2026-12-18". */
+function parseDate(text = '') {
+  const raw = text.toLowerCase().trim();
+
+  const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (iso) return buildDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+
+  const parts = raw.split(/[\s,]+/).filter(Boolean);
+  const day = Number(parts.find((p) => /^\d{1,2}$/.test(p)));
+  const monthPart = parts.find((p) => MONTHS[p]);
+  // Tahun opsional: kalau tidak diisi, pakai tahun berjalan (WIB).
+  const year = Number(parts.find((p) => /^\d{4}$/.test(p))) || Number(wibKey().slice(0, 4));
+
+  if (!day || !monthPart) return null;
+  return buildDate(year, MONTHS[monthPart], day);
+}
+
+function formatDate(key) {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${key}T00:00:00+07:00`));
+}
+
+function formatTime(ms) {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+    .format(new Date(ms))
+    .replace(/\./g, ':');
+}
+
 /** Terima 5000, 5.000, 5rb, 50k, 1jt, Rp 5.000. */
 function parseAmount(raw = '') {
   let text = raw.toLowerCase().replace(/rp\.?/g, '');
@@ -67,8 +128,17 @@ function parseAmount(raw = '') {
     text = text.replace(/k$/, '');
   }
 
-  // Dengan satuan: titik = pemisah ribuan, koma = desimal. Tanpa satuan: keduanya pemisah ribuan.
-  text = multiplier > 1 ? text.replace(/\./g, '').replace(',', '.') : text.replace(/[.,]/g, '');
+  // Dengan satuan: koma = desimal, titik = desimal hanya jika 1-2 digit di belakang.
+  // Tanpa satuan: titik/koma adalah pemisah ribuan.
+  if (multiplier > 1) {
+    text = text.includes(',')
+      ? text.replace(/\./g, '').replace(',', '.')
+      : /\.\d{1,2}$/.test(text)
+        ? text
+        : text.replace(/\./g, '');
+  } else {
+    text = text.replace(/[.,]/g, '');
+  }
   text = text.replace(/[^\d.]/g, '');
 
   const value = Number(text);
@@ -165,11 +235,54 @@ async function showTotal(ctx) {
   await ctx.reply(lines.join('\n'));
 }
 
+async function showHistory(ctx) {
+  const input = ctx.args.join(' ').trim();
+  const target = input ? parseDate(input) : { key: wibKey() };
+
+  if (!target) {
+    await ctx.reply('Format: .histori 18 desember 2026\nBoleh juga .histori 18 des 2026 atau .histori 2026-12-18. Tanpa tanggal = hari ini.');
+    return;
+  }
+
+  const data = loadData();
+  const user = userData(data, ctx);
+  const entries = user.entries.filter((e) => wibKey(e.at) === target.key).sort((a, b) => a.at - b.at);
+
+  let income = 0;
+  let expense = 0;
+  for (const entry of entries) {
+    if (entry.type === 'in') income += entry.amount;
+    else expense += entry.amount;
+  }
+
+  const lines = [
+    `*Histori ${formatDate(target.key)}* (WIB)`,
+    '',
+    `Pemasukan: ${rupiah(income)}`,
+    `Pengeluaran: ${rupiah(expense)}`,
+    `Selisih: ${rupiah(income - expense)}`,
+  ];
+
+  if (entries.length === 0) {
+    lines.push('', 'Tidak ada transaksi di tanggal itu.');
+  } else {
+    lines.push('', '*Rincian:*');
+    for (const entry of entries.slice(-40)) {
+      const sign = entry.type === 'in' ? '+' : '-';
+      const note = entry.note ? `  ${entry.note}` : '';
+      lines.push(`${formatTime(entry.at)}  ${sign}${rupiah(entry.amount)}${note}`);
+    }
+    if (entries.length > 40) lines.push(`...dan ${entries.length - 40} transaksi lain`);
+  }
+
+  await ctx.reply(lines.join('\n'));
+}
+
 export default {
   name: 'keuangan',
-  commands: ['saldonow', 'in', 'out', 'total', 'saldo'],
-  description: 'Catat pemasukan/pengeluaran dan lihat saldo',
-  usage: '.saldonow <saldo> / .in <alasan> <nominal> / .out <alasan> <nominal> / .total',
+  commands: ['saldonow', 'in', 'out', 'total', 'saldo', 'histori'],
+  description: 'Catat pemasukan/pengeluaran, lihat saldo dan histori',
+  usage: '.saldonow <saldo> / .in <alasan> <nominal> / .out <alasan> <nominal> / .total / .histori <tanggal>',
 
   async run(ctx) {
     switch (ctx.command) {
@@ -181,6 +294,9 @@ export default {
         return;
       case 'out':
         await addEntry(ctx, 'out');
+        return;
+      case 'histori':
+        await showHistory(ctx);
         return;
       default:
         await showTotal(ctx);
