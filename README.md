@@ -162,20 +162,44 @@ Argumen pertama berupa kode bahasa 2 huruf (opsional, default `id`). Bisa juga m
 - `.lirik <judul>`: cari lagu lewat iTunes, ambil lirik dari LRCLIB (fallback lyrics.ovh).
 - `.lirik chord <judul>` (atau `.chord`): ambil chord gitar + lirik dari Chordzilla.
 
-### Catatan keuangan: `.saldonow`, `.in`, `.out`, `.total`
+### Catatan keuangan
 
 ```
-.saldonow 50000          -> set saldo saat ini
-.in gaji 500000          -> saldo +500.000, alasan "gaji"
-.out makan siang 15000   -> saldo -15.000, alasan "makan siang"
-.total                   -> saldo sekarang + pemasukan/pengeluaran hari ini (WIB)
-.histori 18 desember 2026 -> rincian pemasukan/pengeluaran tanggal itu
-.histori 18 des 2026      -> sama (singkatan bulan)
-.histori 2026-12-18       -> sama (format ISO)
-.histori                  -> histori hari ini
+.saldonow 50000              -> set saldo saat ini
+.in gaji 500000              -> saldo +500.000, alasan "gaji"
+.out makan siang 15000       -> saldo -15.000, alasan "makan siang"
+.out kopi #jajan 15k         -> sekaligus kategori "jajan"
+.total                       -> saldo + pemasukan/pengeluaran hari ini (WIB)
+.histori 18 desember 2026    -> rincian tanggal itu (juga .histori 18 des / .histori 2026-12-18)
+.histori                     -> hari ini
+.rekap desember 2026         -> total masuk/keluar sebulan + pengeluaran terbesar
+.laporan                     -> pengeluaran bulan ini per kategori
+.budget harian 50k           -> set budget harian (ada peringatan saat .out melewati batas)
+.budget bulanan 2jt          -> set budget bulanan
+.budget                      -> lihat sisa budget
+.budget off                  -> hapus budget
+.undo                        -> batalkan transaksi terakhir
+.hapus 12                    -> hapus transaksi #12 (id tampil di .histori)
+.utang budi 50k              -> catat saya berhutang ke budi
+.piutang siti 25k            -> catat siti berhutang ke saya
+.utang / .piutang            -> daftar yang belum lunas
+.lunas 1                     -> tandai catatan #1 lunas
+.export                      -> kirim CSV semua transaksi
+.grafik 7                    -> grafik pengeluaran 7 hari terakhir (maks 30)
 ```
 
-Nominal bisa ditulis `5000`, `5.000`, `5rb`, `1k`, `1,5k` (= 1500), `2,5jt`, atau `Rp 5.000`. Nominal diambil dari angka terakhir, sisanya jadi alasan. Data disimpan per nomor pengirim di `data/keuangan.json`.
+Nominal bisa ditulis `5000`, `5.000`, `5rb`, `1k`, `1,5k` (= 1500), `2,5jt`, atau `Rp 5.000`. Nominal diambil dari angka terakhir, sisanya jadi alasan. Kategori opsional ditulis `#nama`. Data disimpan per nomor pengirim di `data/keuangan.json`.
+
+### Khusus admin
+
+Semua fitur hanya bisa dipakai nomor admin. Default: `6281546567173`.
+
+```
+ADMIN_NUMBERS=6281546567173     # pisahkan dengan koma kalau lebih dari satu
+ADMIN_LIDS=                     # opsional, isi ID @lid bila pesan tidak membawa nomor asli
+```
+
+Pesan dari nomor lain diabaikan; kalau mengirim perintah, bot membalas "Bot ini khusus admin."
 
 ## Menambah fitur baru
 

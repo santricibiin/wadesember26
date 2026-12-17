@@ -11,6 +11,18 @@ try {
 }
 
 const phone = (process.env.BOT_PHONE || '').replace(/\D/g, '');
+
+const adminNumbers = (process.env.ADMIN_NUMBERS || '6281546567173')
+  .split(',')
+  .map((value) => value.replace(/\D/g, ''))
+  .filter(Boolean);
+
+// LID (@lid) bisa dipakai kalau nomor asli tidak tersedia di pesan.
+const adminLids = (process.env.ADMIN_LIDS || '')
+  .split(',')
+  .map((value) => value.replace(/\D/g, ''))
+  .filter(Boolean);
+
 const prefixes = (process.env.PREFIX || '.')
   .split(',')
   .map((p) => p.trim())
@@ -20,6 +32,8 @@ export const config = {
   rootDir,
   botName: process.env.BOT_NAME || 'WA Bot',
   phoneNumber: phone,
+  adminNumbers,
+  adminLids,
   prefixes,
   sessionDir: path.resolve(rootDir, process.env.SESSION_DIR || 'sessions'),
   dataDir: path.resolve(rootDir, process.env.DATA_DIR || 'data'),

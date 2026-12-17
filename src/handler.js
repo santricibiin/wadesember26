@@ -43,6 +43,8 @@ async function handleMessage(sock, features, msg) {
     args = rest;
   }
 
+  const isAdmin = isAdminMessage(msg);
+
   const ctx = {
     sock,
     msg,
@@ -55,8 +57,18 @@ async function handleMessage(sock, features, msg) {
     senderJid,
     remoteJid,
     isGroup: remoteJid.endsWith('@g.us'),
+    isAdmin,
     reply: (content, options = {}) => sendReply(sock, remoteJid, msg, content, options),
   };
+
+  // Semua fitur hanya untuk admin.
+  if (!isAdmin) {
+    if (command) {
+      logger.warn(`[akses] bukan admin: ${candidateIds(msg).join(' | ') || senderJid} -> ${prefix}${command}`);
+      await ctx.reply('Bot ini khusus admin.');
+    }
+    return;
+  }
 
   const feature = command ? features.find((f) => f.commands.includes(command)) : undefined;
 
@@ -72,6 +84,19 @@ async function handleMessage(sock, features, msg) {
     const handled = await candidate.onMessage(ctx);
     if (handled) return;
   }
+}
+
+/** Semua ID yang mungkin menempel di pesan (nomor asli maupun LID). */
+function candidateIds(msg) {
+  const key = msg.key || {};
+  return [key.senderPn, key.participantPn, key.remoteJid, key.participant, key.senderLid, key.participantLid]
+    .filter(Boolean)
+    .map(jidToNumber);
+}
+
+function isAdminMessage(msg) {
+  const allowed = [...config.adminNumbers, ...config.adminLids];
+  return candidateIds(msg).some((id) => allowed.includes(id));
 }
 
 function sendReply(sock, jid, msg, content, options) {
