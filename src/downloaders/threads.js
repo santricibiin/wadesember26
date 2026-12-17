@@ -15,10 +15,6 @@ function fetchPage(url) {
   });
 }
 
-function cleanUrl(url) {
-  return url.split('?')[0];
-}
-
 /** Ambil semua URL video dari array "video_versions" di HTML Threads. */
 function videoUrls(html) {
   const results = [];
@@ -76,14 +72,13 @@ function captionOf(html) {
 
 export default {
   name: 'threads',
-  test: (url) => /threads\.(net|com)/i.test(url) && /\/post\//i.test(url),
+  test: (url) => /threads\.(net|com)/i.test(url) && /\/(post|share)\//i.test(url),
 
   async run(ctx, url) {
-    const pageUrl = cleanUrl(url);
-
     let html;
     try {
-      const res = await fetchPage(pageUrl);
+      // Link share (/share/xxxx) akan redirect ke link postingan aslinya.
+      const res = await fetchPage(url);
       if (!res.ok) throw new Error(`Threads merespons HTTP ${res.status}`);
       html = await res.text();
     } catch (err) {
