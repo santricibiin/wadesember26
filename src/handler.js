@@ -49,6 +49,7 @@ async function handleMessage(sock, features, msg) {
     text,
     command,
     args,
+    features,
     prefix: prefix ?? config.prefixes[0],
     sender: jidToNumber(senderJid),
     senderJid,

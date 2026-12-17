@@ -228,6 +228,7 @@ export default {
   name: 'maker',
   commands: ['imgpdf', 'topdf', 'tts', 'gtts'],
   description: 'Gambar ke PDF dan teks ke suara',
+  usage: '.imgpdf (caption foto) / .tts <teks>',
 
   async run(ctx) {
     if (['imgpdf', 'topdf'].includes(ctx.command)) {

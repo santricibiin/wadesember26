@@ -187,6 +187,7 @@ export default {
   name: 'lirik',
   commands: ['lirik', 'lyrics', 'lyric', 'chord', 'kunci'],
   description: 'Cari lirik lagu dan chord gitar',
+  usage: '.lirik <judul> / .lirik chord <judul>',
 
   async run(ctx) {
     const args = [...ctx.args];

@@ -6,6 +6,7 @@ export default {
   name: 'ping',
   commands: ['ping', 'p'],
   description: 'Membalas pesan dengan "pong"',
+  usage: '.ping',
 
   async run(ctx) {
     const sentAt = Number(ctx.msg.messageTimestamp ?? 0) * 1000;

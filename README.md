@@ -35,6 +35,7 @@ Bot WhatsApp sederhana berbasis [Baileys](https://github.com/WhiskeySockets/Bail
 │   └── features/
 │       ├── index.js      # Auto-loader semua fitur
 │       ├── ping.js       # Fitur .ping -> "pong"
+│       ├── menu.js       # Fitur .menu -> daftar perintah
 │       ├── dl.js         # Perintah .dl / link otomatis
 │       ├── maker.js      # .imgpdf dan .tts
 │       └── lirik.js      # .lirik dan .lirik chord
@@ -73,6 +74,12 @@ Memakai `node --watch` dan memantau `index.js` serta seluruh isi `src/`. Setiap 
 ## Pemakaian
 
 Kirim pesan ke nomor bot (atau di grup tempat bot berada):
+
+```
+.menu
+```
+
+Menampilkan semua perintah yang tersedia. Daftarnya dibuat otomatis dari fitur yang dimuat.
 
 ```
 .ping

@@ -57,7 +57,8 @@ export default {
     'pin',
     'pinterest',
   ],
-  description: 'Unduh media dari TikTok, Threads, Facebook, YouTube, Pinterest, Spotify, CapCut, MediaFire, Google Drive',
+  description: 'Unduh media dari TikTok, Threads, FB, YouTube, Pinterest, Spotify, CapCut, MediaFire, Drive',
+  usage: '.dl <link>',
 
   async run(ctx) {
     const { url, audioMode } = parseArgs(ctx);
