@@ -94,13 +94,13 @@ Satu perintah untuk semua: `.dl <link>`. Bot kirim *"Sedang diproses..."* lalu m
 .mp3 https://youtu.be/xxxx             -> mp3 128k
 .dl mp3 https://youtu.be/xxxx          -> sama, mp3
 .dl https://www.pinterest.com/pin/123/ -> foto/video pin
-.spotify https://open.spotify.com/track/xxx -> cover + mp3
+.dl https://open.spotify.com/track/xxx -> cover + mp3
 .dl https://www.capcut.com/template-detail/xxx -> video template
-.mediafire https://www.mediafire.com/file/xxx -> file (dokumen)
-.gdrive https://drive.google.com/file/d/xxx/view -> file (dokumen)
+.dl https://www.mediafire.com/file/xxx -> file (dokumen)
+.dl https://drive.google.com/file/d/xxx/view -> file (dokumen)
 ```
 
-Alias perintah: `.tiktok .tt .threads .threadsdl .facebook .fb .youtube .yt .ytmp3 .mp3 .pinterest .pin .spotify .spotifydl .capcut .mediafire .mf .gdrive`.
+Alias perintah: `.tiktok .tt .facebook .fb .youtube .yt .ytmp3 .mp3 .pinterest .pin`.
 
 **Link tanpa perintah juga otomatis diproses**, termasuk yang diselipkan di tengah kalimat:
 
