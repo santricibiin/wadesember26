@@ -36,6 +36,7 @@ Bot WhatsApp sederhana berbasis [Baileys](https://github.com/WhiskeySockets/Bail
 │       ├── index.js      # Auto-loader semua fitur
 │       ├── ping.js       # Fitur .ping -> "pong"
 │       ├── menu.js       # Fitur .menu -> daftar perintah
+│       ├── keuangan.js   # Fitur .in/.out/.saldonow/.total
 │       ├── dl.js         # Perintah .dl / link otomatis
 │       ├── maker.js      # .imgpdf dan .tts
 │       └── lirik.js      # .lirik dan .lirik chord
@@ -160,6 +161,17 @@ Argumen pertama berupa kode bahasa 2 huruf (opsional, default `id`). Bisa juga m
 
 - `.lirik <judul>`: cari lagu lewat iTunes, ambil lirik dari LRCLIB (fallback lyrics.ovh).
 - `.lirik chord <judul>` (atau `.chord`): ambil chord gitar + lirik dari Chordzilla.
+
+### Catatan keuangan: `.saldonow`, `.in`, `.out`, `.total`
+
+```
+.saldonow 50000          -> set saldo saat ini
+.in gaji 500000          -> saldo +500.000, alasan "gaji"
+.out makan siang 15000   -> saldo -15.000, alasan "makan siang"
+.total                   -> saldo sekarang + pemasukan/pengeluaran hari ini (WIB)
+```
+
+Nominal bisa ditulis `5000`, `5.000`, `5rb`, `50k`, `1jt`, atau `Rp 5.000`. Nominal diambil dari angka terakhir, sisanya jadi alasan. Data disimpan per nomor pengirim di `data/keuangan.json`.
 
 ## Menambah fitur baru
 

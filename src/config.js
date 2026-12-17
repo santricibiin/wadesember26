@@ -22,6 +22,7 @@ export const config = {
   phoneNumber: phone,
   prefixes,
   sessionDir: path.resolve(rootDir, process.env.SESSION_DIR || 'sessions'),
+  dataDir: path.resolve(rootDir, process.env.DATA_DIR || 'data'),
   tmpDir: path.resolve(rootDir, process.env.TMP_DIR || 'tmp'),
   logLevel: process.env.LOG_LEVEL || 'info',
 
