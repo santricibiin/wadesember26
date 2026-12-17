@@ -1,0 +1,10 @@
+node_modules/
+sessions/
+.env
+*.log
+.DS_Store
+data/
+bot.log
+dev.log
+bin/
+tmp/

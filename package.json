@@ -1,0 +1,25 @@
+{
+  "name": "wa-bot",
+  "version": "1.0.0",
+  "description": "WhatsApp bot berbasis Baileys dengan login pairing code",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch --watch-path=src --watch-path=index.js index.js",
+    "setup:ytdlp": "bash scripts/setup-ytdlp.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.18",
+    "pino": "^9.5.0",
+    "pino-pretty": "^11.3.0"
+  },
+  "license": "MIT",
+  "allowScripts": {
+    "@whiskeysockets/baileys@6.7.24": true,
+    "protobufjs@7.6.6": true
+  }
+}
